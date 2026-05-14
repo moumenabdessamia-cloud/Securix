@@ -1,24 +1,7 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function Banner() {
     const navigate = useNavigate();
-    const [time, setTime] = useState({ days: 2, hours: 10, mins: 34, secs: 60 });
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setTime(prev => {
-                let { days, hours, mins, secs } = prev;
-                secs--;
-                if (secs < 0) { secs = 59; mins--; }
-                if (mins < 0) { mins = 59; hours--; }
-                if (hours < 0) { hours = 23; days--; }
-                if (days < 0) { days = 0; hours = 0; mins = 0; secs = 0; }
-                return { days, hours, mins, secs };
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
 
     return (
         <div style={{
@@ -28,67 +11,91 @@ function Banner() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            backgroundColor: '#0F172A' // Bleu Nuit par défaut si l'image ne charge pas
         }}>
             {/* Image de fond */}
             <img
-                src="/banner.jpg"
+                src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop"
                 alt="SECURIX EPI"
                 style={{
                     position: 'absolute',
                     top: 0, left: 0,
                     width: '100%', height: '100%',
                     objectFit: 'cover',
-                    filter: 'brightness(0.4)',
+                    filter: 'brightness(0.35)' // Assombrit un peu plus l'image pour le texte
                 }}
                 onError={e => {
                     e.target.style.display = 'none';
-                    e.target.parentElement.style.background = 'linear-gradient(135deg, #1a3a6b, #3b3228)';
+                    // Fallback si pas d'image : Fond bleu dégradé
+                    e.target.parentElement.style.background = 'linear-gradient(135deg, #0F172A, #334155)';
                 }}
             />
 
             {/* Contenu par dessus l'image */}
             <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', color: 'white', padding: '0 32px' }}>
 
-                {/* Badge */}
-                <div style={{ display: 'inline-block', background: '#e67e22', color: 'white', padding: '4px 16px', borderRadius: '20px', fontSize: '12px', fontWeight: '600', letterSpacing: '2px', marginBottom: '16px' }}>
-                    OFFRE DE LA SEMAINE
+                {/* Badge "Professionnel" (Remplace "Offre de la semaine") */}
+                <div style={{ 
+                    display: 'inline-block', 
+                    background: 'rgba(255, 255, 255, 0.1)', 
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                    color: '#F97316', // Texte Orange
+                    padding: '6px 20px', 
+                    borderRadius: '50px', 
+                    fontSize: '12px', 
+                    fontWeight: '700', 
+                    letterSpacing: '2px', 
+                    marginBottom: '20px',
+                    textTransform: 'uppercase'
+                }}>
+                    Expertise & Conformité
                 </div>
 
-                {/* Titre */}
-                <h1 style={{ fontSize: '42px', fontWeight: 'bold', margin: '0 0 8px', letterSpacing: '3px', textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-                    SECURIX EPI
+                {/* Titre Principal */}
+                <h1 style={{ 
+                    fontSize: '3rem', // Titre plus grand
+                    fontWeight: '800', 
+                    margin: '0 0 16px', 
+                    letterSpacing: '1px', 
+                    lineHeight: 1.2,
+                    textShadow: '0 4px 12px rgba(0,0,0,0.5)' 
+                }}>
+                    PROTÉGEZ VOS <br/> ÉQUIPES AUJOURD'HUI
                 </h1>
-                <p style={{ fontSize: '16px', color: '#e0d9d0', margin: '0 0 24px', letterSpacing: '1px' }}>
-                    Équipements de Protection Individuelle Certifiés
+
+                {/* Sous-titre Sérieux */}
+                <p style={{ 
+                    fontSize: '1.1rem', 
+                    color: '#CBD5E1', // Gris clair
+                    margin: '0 0 32px', 
+                    letterSpacing: '0.5px',
+                    maxWidth: '600px',
+                    marginLeft: 'auto',
+                    marginRight: 'auto'
+                }}>
+                    Équipements de Protection Individuelle (EPI) certifiés pour l'industrie et le bâtiment. Qualité ISO et EN garantie.
                 </p>
 
-                {/* Compte à rebours */}
-                <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginBottom: '28px' }}>
-                    {[
-                        { val: time.days, label: 'JOURS' },
-                        { val: time.hours, label: 'HEURES' },
-                        { val: time.mins, label: 'MINS' },
-                        { val: time.secs, label: 'SECS' },
-                    ].map((item, i) => (
-                        <div key={i} style={{ background: 'rgba(201, 168, 76, 0.9)', borderRadius: '8px', padding: '12px 16px', minWidth: '70px' }}>
-                            <div style={{ fontSize: '28px', fontWeight: 'bold', lineHeight: 1 }}>
-                                {String(item.val).padStart(2, '0')}
-                            </div>
-                            <div style={{ fontSize: '10px', marginTop: '4px', letterSpacing: '1px' }}>{item.label}</div>
-                        </div>
-                    ))}
-                </div>
-
-                <p style={{ fontSize: '14px', color: '#e0d9d0', margin: '0 0 24px', letterSpacing: '1px' }}>
-                    NOUVEAUX ÉQUIPEMENTS JUSQU'À 50% DE RÉDUCTION
-                </p>
-
+                {/* Nouveau Bouton d'Action */}
                 <button
-                    onClick={() => navigate('/offres')}
-                    style={{ padding: '14px 40px', background: '#c9a84c', color: 'white', border: 'none', borderRadius: '30px', cursor: 'pointer', fontWeight: '600', fontSize: '14px', letterSpacing: '2px', boxShadow: '0 4px 15px rgba(201,168,76,0.4)' }}
+                    onClick={() => navigate('/produits')}
+                    style={{ 
+                        padding: '14px 40px', 
+                        background: '#F97316', // Orange Sécurité
+                        color: 'white', 
+                        border: 'none', 
+                        borderRadius: '8px', 
+                        cursor: 'pointer', 
+                        fontWeight: '700', 
+                        fontSize: '16px', 
+                        letterSpacing: '1px', 
+                        boxShadow: '0 4px 20px rgba(249, 115, 22, 0.4)', // Ombre orange
+                        transition: 'all 0.3s'
+                    }}
                 >
-                    VOIR MAINTENANT
+                    DÉCOUVRIR LE CATALOGUE
                 </button>
+
             </div>
         </div>
     );

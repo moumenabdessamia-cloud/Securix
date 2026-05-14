@@ -1,9 +1,32 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 
 function Navbar() {
     const navigate = useNavigate();
     const { cart } = useCart();
+    const location = useLocation(); // Pour savoir sur quelle page on est
+
+    // État pour la recherche
+    const [searchTerm, setSearchTerm] = useState('');
+
+    // Fonction pour gérer la soumission de la recherche
+    const handleSearch = (e) => {
+        e.preventDefault(); // Empêche le rechargement de la page
+        if (searchTerm.trim()) {
+            navigate(`/produits?search=${searchTerm}`);
+        }
+    };
+
+    // Fonction de style dynamique pour les liens (Soulignement si actif)
+    const navLinkStyle = (path) => ({
+        cursor: 'pointer',
+        color: location.pathname === path ? '#0F172A' : '#475569',
+        fontWeight: location.pathname === path ? '700' : '500',
+        borderBottom: location.pathname === path ? '2px solid #F97316' : 'none',
+        paddingBottom: '2px',
+        transition: 'all 0.3s'
+    });
 
     const handleLogout = () => {
         localStorage.removeItem('token');
@@ -15,85 +38,85 @@ function Navbar() {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
 
     return (
-        <>
-            {/* Barre supérieure */}
-            <div style={{ background: '#5a3e2b', color: 'white', padding: '6px 32px', fontSize: '13px', display: 'flex', gap: '24px' }}>
-                <span>📞 +212 600-000000</span>
-                <span>✉ contact@epi-shop.ma</span>
-                <span>📍 El jadida, Maroc</span>
-            </div>
-
-            {/* Header principal */}
-            <div style={{ background: '#3b3228', padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div onClick={() => navigate('/')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px' }}>
-    <img src="/logo.png" alt="Securix" style={{ height: '50px', objectFit: 'contain' }} />
-    <div>
-        <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px', lineHeight: 1 }}>SECURIX</div>
-        <div style={{ color: '#c9a84c', fontSize: '10px', letterSpacing: '1px' }}>TECH-INDUSTRIAL SOLUTIONS</div>
-    </div>
-</div>
-
-                <div style={{ display: 'flex', gap: '0' }}>
-                    <input
-                        type="text"
-                        placeholder="Rechercher un EPI..."
-                        style={{ padding: '10px 20px', width: '320px', border: 'none', borderRadius: '4px 0 0 4px', fontSize: '14px' }}
-                    />
-                    <button style={{ padding: '10px 20px', background: '#c9a84c', color: 'white', border: 'none', borderRadius: '0 4px 4px 0', cursor: 'pointer', fontWeight: '500' }}>
-                        Rechercher
-                    </button>
+        // NAVBAR UNIQUE : Moderne, Blanche, Collante en haut
+        <nav style={{
+            backgroundColor: '#FFFFFF',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', // Ombre douce
+            position: 'sticky',
+            top: 0,
+            zIndex: 1000,
+            padding: '0.8rem 2rem' // Espacement intérieur
+        }}>
+            
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                
+                {/* 1. LOGO (Gauche) */}
+                <div onClick={() => navigate('/')} style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '1.6rem', fontWeight: '800', color: '#0F172A', letterSpacing: '1px' }}>SECURIX</span>
+                    <span style={{ fontSize: '0.75rem', color: '#64748B', letterSpacing: '2px', textTransform: 'uppercase' }}>Solutions de Sécurité</span>
                 </div>
 
-                <div style={{ display: 'flex', gap: '24px', alignItems: 'center', color: 'white' }}>
-                    <div onClick={() => navigate('/panier')} style={{ cursor: 'pointer', textAlign: 'center' }}>
-                        <div style={{ position: 'relative', display: 'inline-block' }}>
-                            🛒
+                {/* 2. LIENS (Centre) avec style dynamique */}
+                <div style={{ display: 'flex', gap: '30px' }}>
+                    <span onClick={() => navigate('/')} style={navLinkStyle('/')}>Accueil</span>
+                    <span onClick={() => navigate('/produits')} style={navLinkStyle('/produits')}>Produits</span>
+                    <span onClick={() => navigate('/offres')} style={navLinkStyle('/offres')}>Offres</span>
+                    <span onClick={() => navigate('/apropos')} style={navLinkStyle('/apropos')}>À propos</span>
+                </div>
+
+                {/* 3. RECHERCHE & ACTIONS (Droite) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                    
+                    {/* Barre de recherche fonctionnelle */}
+                    <form onSubmit={handleSearch} style={{ display: 'flex' }}>
+                        <input
+                            type="text"
+                            placeholder="Rechercher..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            style={{ padding: '8px 12px', border: '1px solid #E2E8F0', borderRadius: '6px 0 0 6px', outline: 'none', fontSize: '14px', width: '200px' }}
+                        />
+                        <button type="submit" style={{ padding: '8px 12px', background: '#0F172A', color: 'white', border: '1px solid #0F172A', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}>
+                            🔍
+                        </button>
+                    </form>
+
+                    {/* Panier avec badge */}
+                    <div onClick={() => navigate('/panier')} style={{ cursor: 'pointer', position: 'relative', fontSize: '1.4rem', color: '#0F172A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        🛒
+                        {cart.length > 0 && (
                             <span style={{
-                                position: 'absolute', top: '-8px', right: '-8px',
-                                background: '#c9a84c', color: 'white', borderRadius: '50%',
+                                position: 'absolute', top: '-2px', right: '-6px',
+                                background: '#F97316', // Orange Sécurité
+                                color: 'white', 
+                                borderRadius: '50%',
                                 width: '18px', height: '18px', fontSize: '11px',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid white'
                             }}>
                                 {cart.length}
                             </span>
-                        </div>
-                        <div style={{ fontSize: '12px', marginTop: '4px' }}>Panier</div>
+                        )}
                     </div>
 
+                    {/* Gestion Utilisateur (Login / Déconnexion) */}
                     {localStorage.getItem('token') ? (
-                        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                            <div onClick={() => navigate('/profil')} style={{ cursor: 'pointer', textAlign: 'center' }}>
-                                <div>👤</div>
-                                <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                                    {user ? user.name.split(' ')[0] : 'Profil'}
-                                </div>
-                            </div>
-                            <button
-                                onClick={handleLogout}
-                                style={{ padding: '8px 16px', background: 'white', color: '#3b3228', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '500' }}
-                            >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', borderLeft: '1px solid #E2E8F0', paddingLeft: '15px' }}>
+                            <span onClick={() => navigate('/profil')} style={{ cursor: 'pointer', color: '#0F172A', fontWeight: '600', fontSize: '0.9rem' }}>
+                                {user ? user.name.split(' ')[0] : 'Compte'}
+                            </span>
+                            <button onClick={handleLogout} style={{ padding: '6px 12px', background: '#EF4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>
                                 Déconnexion
                             </button>
                         </div>
                     ) : (
-                        <div onClick={() => navigate('/login')} style={{ cursor: 'pointer', textAlign: 'center' }}>
-                            <div>👤</div>
-                            <div style={{ fontSize: '12px', marginTop: '4px' }}>Connexion</div>
+                        <div onClick={() => navigate('/login')} style={{ cursor: 'pointer', color: '#0F172A', fontWeight: '600', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span>👤</span> Connexion
                         </div>
                     )}
                 </div>
-            </div>
 
-            {/* Menu navigation */}
-            <div style={{ background: 'white', padding: '10px 32px', borderBottom: '2px solid #c9a84c', display: 'flex', gap: '32px' }}>
-                <span onClick={() => navigate('/')} style={{ cursor: 'pointer', color: '#c9a84c', fontWeight: '500', borderBottom: '2px solid #c9a84c', paddingBottom: '4px' }}>
-                    Accueil
-                </span>
-                <span onClick={() => navigate('/produits')} style={{ cursor: 'pointer', color: '#555' }}>Tous les produits</span>
-                <span onClick={() => navigate('/panier')} style={{ cursor: 'pointer', color: '#555' }}>Panier</span>
-               <span onClick={() => navigate('/apropos')} style={{ cursor: 'pointer', color: '#555' }}>À propos</span>
             </div>
-        </>
+        </nav>
     );
 }
 
